@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, CSSProperties } from 'react'
 
 export interface UseAnimatedScaleProps {
     scale: number
@@ -46,5 +46,40 @@ export const useDimension = (): UseDimensionProps => {
     return {
         w,
         h
+    }
+}
+
+export interface UseStyleProps {
+    parentStyle(i: number): CSSProperties
+    barStyle(): CSSProperties
+}
+
+const sinify = (scale: number): number => Math.sin(scale * Math.PI)
+
+export const useStyle = (w: number, h: number, scale: number): UseStyleProps => {
+    const size: number = Math.min(w, h) / 10
+    const rot: number = 90
+    const background: string = "indigo"
+    const position = 'absolute'
+    const sf = sinify(scale)
+    return {
+        parentStyle(i: number): CSSProperties {
+            return {
+                left: `${w / 2}px`,
+                top: `${h / 2}px`,
+                position: 'absolute',
+                transform: `rotate(${rot * (1 - 2 * i) * sf}deg)`,
+            }
+        },
+        barStyle(): CSSProperties {
+            return {
+                position: 'absolute',
+                top: `${-size * 0.5}px`,
+                left: `${-size * 0.5}px`,
+                width: `${size}px`,
+                height: `${size / 2}px`,
+                background,
+            }
+        }
     }
 }
