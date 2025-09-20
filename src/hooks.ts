@@ -1,28 +1,34 @@
 import { useState, useEffect, CSSProperties } from 'react'
 
 export interface UseAnimatedScaleProps {
+    dir: number
     scale: number
     start: () => void
 }
 
-export const useAnimatedScale = (scGap: number = 0.01, delay: number = 20): UseAnimatedScaleProps => {
+export const useAnimatedScale = (scGap: number = 0.04, delay: number = 20): UseAnimatedScaleProps => {
     const [scale, setScale] = useState<number>(0)
     const [animated, setAnimated] = useState<boolean>(false)
+    const [dir, setDir] = useState<number>(1)
     return {
+        dir,
         scale,
         start() {
             if (!animated) {
+                const og = scale
                 setAnimated(true)
                 const interval = setInterval(() => {
                     setScale((prev: number): number => {
-                        if (prev > 1) {
+                        if (prev > 1 || prev < 0) {
                             setAnimated(false)
                             clearInterval(interval)
-                            return 0
+                            setDir(dir * -1)
+                            return og + dir
                         }
-                        return prev + scGap
+
+                        return prev + scGap * dir
                     })
-                })
+                }, delay)
             }
         }
     }
@@ -61,7 +67,7 @@ export const useStyle = (w: number, h: number, scale: number): UseStyleProps => 
     const rot: number = 90
     const background: string = "indigo"
     const position = 'absolute'
-    const sf = sinify(scale)
+    const sf = scale
     return {
         parentStyle(i: number): CSSProperties {
             return {
